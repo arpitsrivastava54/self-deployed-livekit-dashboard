@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LiveKit Dashboard Frontend
 
-## Getting Started
+Next.js based admin dashboard for managing LiveKit SIP, dispatch rules, rooms, egress jobs, and phone number directory.
 
-First, run the development server:
+## Tech Stack
+
+- Next.js (App Router), TypeScript, React
+- TanStack Query for data fetching/caching
+- Zod + React Hook Form for validation/forms
+- LiveKit Server SDK (server-side API routes)
+- MongoDB (Mongoose) for phone number directory
+
+## Setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Copy env file:
+
+```bash
+cp .env.example .env
+```
+
+3. Update `.env` values:
+- `LIVEKIT_API_KEY`
+- `LIVEKIT_API_SECRET`
+- `LIVEKIT_URL`
+- `MONGODB_URI`
+- optional `ADMIN_DASHBOARD_SECRET` and `NEXT_PUBLIC_ADMIN_DASHBOARD_SECRET`
+
+4. Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Available Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` - start local development server
+- `npm run build` - production build
+- `npm run start` - run production server
+- `npm run lint` - run ESLint
+- `npm run type-check` - run TypeScript type checks
 
-## Learn More
+## Core Features
 
-To learn more about Next.js, take a look at the following resources:
+- SIP Inbound/Outbound trunk management
+- Dispatch rules create/edit/delete
+- Room management (list/create/update metadata/delete)
+- Egress management:
+  - start room composite egress
+  - stop egress
+  - list egress with status filter
+  - show started/ended time and recording link (when available)
+- Phone number directory backed by MongoDB
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## API Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All dashboard server APIs are under:
 
-## Deploy on Vercel
+- `/api/livekit/*`
+- `/api/phone-numbers/*`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Detailed API behavior and security notes are documented in:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `ADMIN_API.md`
+
+## Security
+
+If `ADMIN_DASHBOARD_SECRET` is set, requests to protected routes must include matching `x-admin-secret`.
+
+For internal-only browser usage, set `NEXT_PUBLIC_ADMIN_DASHBOARD_SECRET` to the same value so frontend requests include the header automatically.
+
+Do not use this pattern for public internet apps. Prefer real auth (session/OAuth/JWT).
