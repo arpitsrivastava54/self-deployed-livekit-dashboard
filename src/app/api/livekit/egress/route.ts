@@ -70,17 +70,17 @@ export async function GET(request: Request) {
     const items = await client.listEgress({
       roomName,
       egressId,
-      active      
+      active
     });
     const filteredItems =
       status === undefined
         ? items
         : items.filter((item) => {
-            const raw = item.status;
-            if (typeof raw === "number") return raw === status;
-            const n = Number(raw);
-            return Number.isFinite(n) && n === status;
-          });
+          const raw = item.status;
+          if (typeof raw === "number") return raw === status;
+          const n = Number(raw);
+          return Number.isFinite(n) && n === status;
+        });
     const sortedItems = [...filteredItems].sort((a, b) => {
       const aNs = startedAtNsText((a as { startedAt?: unknown }).startedAt);
       const bNs = startedAtNsText((b as { startedAt?: unknown }).startedAt);

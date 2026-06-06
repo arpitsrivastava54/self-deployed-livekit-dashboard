@@ -64,10 +64,9 @@ function statusLabel(status: unknown): string {
   return map[s] ?? `Status ${s}`;
 }
 
-function canStopEgress(status: unknown): boolean {
-  const s = egressStatusValue(status);
-  if (s === undefined) return false;
-  return s === 0 || s === 1 || s === 2;
+function canStopEgress(status: string): boolean {
+  if (status === undefined) return false;
+  return !status.toLowerCase().includes("complete");
 }
 
 function formatDateTime(value: unknown): string {
@@ -247,7 +246,7 @@ export function EgressPanel() {
               <TableBody>
                 {rows.map((row) => {
                   const id = egressId(row);
-                  const stoppable = canStopEgress(row.status);
+                  const stoppable = canStopEgress(row.status as string);
                   const fileUrl = recordingLocation(row);
                   return (
                     <TableRow
@@ -296,9 +295,10 @@ export function EgressPanel() {
                           type="button"
                           variant="destructive"
                           size="sm"
-                          disabled={!id || !stoppable || isStopping}
+                          disabled={!id || !stoppable}
                           onClick={() => {
                             if (!id) return;
+
                             setPendingStop({
                               egressId: id,
                               roomName: egressRoom(row),
